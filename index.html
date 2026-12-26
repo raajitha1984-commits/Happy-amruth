@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amruth Delight - Order Online</title>
+<meta name="claude:search" content="Online ordering app for Amruth Delight homemade pure veg food. Browse pickles, chutneys, powders, sweets, snacks, rice items and meal combos, add them to a cart and send the order on WhatsApp. Also called a food menu or ordering website.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#8a1f11">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#fdf6e7;--card:#fffdf8;--ink:#2b1a0e;--mute:#705a45;--line:#ead9b8;--red:#8a1f11;--green:#1f6b2a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:96px}
+main,header,.tabs-in,footer{max-width:640px;margin:0 auto;padding-left:16px;padding-right:16px}
+h1,h2{font-family:Georgia,serif;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{text-align:center;padding-top:20px;padding-bottom:12px}
+h1{font-size:34px;color:var(--red)}
+.veg{color:var(--green);font-weight:700}
+.sub{color:var(--mute);font-size:14px}
+nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:2}
+.tabs-in{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.tabs-in button{white-space:nowrap;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:22px;background:var(--card)}
+section{scroll-margin-top:72px;margin-top:24px}
+h2{font-size:24px;margin-bottom:8px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.name{font-weight:700;margin-bottom:8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.add,.step{min-height:44px;border-radius:10px;border:1px solid var(--red)}
+.add{background:none;color:var(--red);font-weight:600;padding:0 14px}
+.step{display:flex;align-items:center;background:var(--red);color:#fff;overflow:hidden}
+.step span{padding:0 4px;font-weight:600}
+.step button{background:none;border:0;color:#fff;width:44px;height:44px;font-size:22px}
+footer{text-align:center;color:var(--mute);margin-top:28px;font-size:14px}
+</style>
+<header>
+<h1>Amruth Delight</h1>
+<div class="veg">&#9679; 100% Pure Veg &middot; Homemade</div>
+<div class="sub">Preparation time: 45 minutes &middot; Miyapur, Hyderabad 500049</div>
+</header>
+<nav aria-label="Categories"><div class="tabs-in" id="tabs"></div></nav>
+<main id="menu"></main>
+<footer>Call or WhatsApp 79811 98164<br>Miyapur, Hyderabad 500049</footer>
+
+<style>
+#bar{position:fixed;left:16px;right:16px;bottom:16px;max-width:608px;margin:0 auto;min-height:56px;border:0;border-radius:14px;background:var(--green);color:#fff;font-weight:700;z-index:3}
+#bar[hidden]{display:none}
+dialog{width:min(600px,calc(100% - 24px));max-height:88vh;border:0;border-radius:16px;padding:16px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.total{display:flex;justify-content:space-between;font-weight:700;font-size:20px;padding:12px 0}
+label{display:block;font-weight:600;margin-top:10px}
+input,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.go{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;margin-top:12px;border-radius:12px;border:1px solid var(--green);background:var(--green);color:#fff;font-weight:700;text-decoration:none}
+.alt{background:none;color:var(--green)}
+#msg{color:var(--red);min-height:1.4em;margin-top:8px}
+</style>
+<button id="bar" hidden></button>
+<dialog id="cart" aria-labelledby="ct">
+<h2 id="ct">Your order</h2>
+<div id="lines"></div>
+<div class="total"><span>Total</span><span id="total"></span></div>
+<label for="nm">Your name</label><input id="nm" autocomplete="name">
+<label for="ad">Delivery address or "pickup"</label><textarea id="ad" rows="2"></textarea>
+<label for="nt">Note (optional)</label><input id="nt">
+<div id="msg" role="status"></div>
+<a class="go" id="wa" target="_blank" rel="noopener">Send order on WhatsApp</a>
+<button class="go alt" id="copy">Copy order text</button>
+<button class="go alt" id="close">Back to menu</button>
+</dialog>
+
+<script>
+const two=[["250 g",180],["500 g",350]];
+const list=(names,opts)=>names.map(n=>[n,opts]);
+const MENU=[
+["Pickles",list(["Mango (Avakaya)","Lemon","Gongura","Chintakaya","Tomato","Garlic"],two)],
+["Chutneys",list(["Urad dal tamarind","Mint","Tomato","Brinjal","Baby onion"],[["1 pack",60]])],
+["Powders",list(["Idli podi","Sambar powder","Rasam powder","Curry leaf podi","Peanut powder","Roasted gram powder"],[["250 g",200]])],
+["Sweets & Snacks",[["Boondi laddu",[["500 g",350]]],["Ariselu",[["15 pcs",300]]],["Manugupuulu",[["500 g",350]]],["Pappu chekkalu",[["500 g",350]]]]],
+["Rice Items",list(["Pulihora","Bagara rice","Veg pulao","Tomato rice","Bisi bele bath"],two)],
+["Meals Combo",[["Curries + Dal + Rasam + Chutney or Pickle",[["For 2",150]]],["Sambar + Curry + Chutney or Pickle",[["1 combo",180]]]]]
+];
+const PHONE="917981198164",KEY="amruth-cart";
+const $=id=>document.getElementById(id);
+const items={};
+MENU.forEach(([cat,rows])=>rows.forEach(([name,opts])=>opts.forEach(([size,price])=>{items[[cat,name,size].join("|")]={cat,name,size,price}})));
+let cart={},info={};
+try{const s=JSON.parse(localStorage.getItem(KEY))||{};cart=s.cart||{};info=s.info||{}}catch(e){}
+const hot=window.claude?.hot;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({cart,info}))}catch(e){}};
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function control(id){
+  const it=items[id],q=cart[id]||0;
+  if(!q){const b=el("button","add",`${it.size} · ₹${it.price}  +`);b.onclick=()=>change(id,1);b.dataset.f=id+"+";b.setAttribute("aria-label",`Add ${it.name} ${it.size}, ₹${it.price}`);return b}
+  const w=el("div","step");
+  const btn=(t,d,l)=>{const b=el("button",null,t);b.onclick=()=>change(id,d);b.dataset.f=id+t;b.setAttribute("aria-label",`${l} ${it.name} ${it.size}`);return b};
+  w.append(btn("−",-1,"Remove one"),el("span",null,`${it.size} × ${q}`),btn("+",1,"Add one"));
+  return w;
+}
+function change(id,d){
+  const f=document.activeElement?.dataset.f;
+  cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];
+  save();render();
+  if(f){const root=$("cart").open?$("cart"):$("menu");[...root.querySelectorAll("[data-f]")].find(e=>e.dataset.f===f)?.focus()}
+}
+const chosen=()=>Object.keys(cart).filter(id=>items[id]);
+const total=()=>chosen().reduce((s,id)=>s+cart[id]*items[id].price,0);
+function orderText(){
+  const lines=chosen().map(id=>{const i=items[id];return `${cart[id]} x ${i.name}${i.cat==="Chutneys"?" chutney":i.cat==="Pickles"?" pickle":""} (${i.size}) = ₹${cart[id]*i.price}`});
+  return ["New order - Amruth Delight",...lines,`Total: ₹${total()}`,`Name: ${$("nm").value.trim()}`,`Address: ${$("ad").value.trim()}`,$("nt").value.trim()&&`Note: ${$("nt").value.trim()}`].filter(Boolean).join("\n");
+}
+function link(){$("wa").href=`https://wa.me/${PHONE}?text=${encodeURIComponent(orderText())}`}
+function render(){
+  const menu=$("menu");menu.textContent="";
+  MENU.forEach(([cat,rows],n)=>{
+    const s=el("section");s.id="c"+n;s.append(el("h2",null,cat));
+    rows.forEach(([name,opts])=>{
+      const card=el("div","item"),o=el("div","opts");
+      card.append(el("div","name",name),o);
+      opts.forEach(([size])=>o.append(control([cat,name,size].join("|"))));
+      s.append(card);
+    });
+    menu.append(s);
+  });
+  const ids=chosen(),count=ids.reduce((s,id)=>s+cart[id],0);
+  $("bar").hidden=!count;$("bar").textContent=`View order · ${count} item${count>1?"s":""} · ₹${total()}`;
+  const l=$("lines");l.textContent="";
+  ids.forEach(id=>{const r=el("div","row");r.append(el("div",null,`${items[id].name} (${items[id].cat})`),control(id));l.append(r)});
+  if(!ids.length)l.append(el("p",null,"Your order is empty."));
+  $("total").textContent="₹"+total();link();
+}
+MENU.forEach(([cat],n)=>{const b=el("button",null,cat);b.onclick=()=>$("c"+n).scrollIntoView({behavior:"smooth"});$("tabs").append(b)});
+for(const id of ["nm","ad","nt"]){$(id).value=info[id]||"";$(id).oninput=()=>{info[id]=$(id).value;$("msg").textContent="";save();link()}}
+function ready(){
+  if(!chosen().length)return "Add at least one item first.";
+  if(!$("nm").value.trim()||!$("ad").value.trim())return "Please enter your name and address (or pickup).";
+  return "";
+}
+$("wa").onclick=e=>{const m=ready();if(m){e.preventDefault();$("msg").textContent=m;return}link()};
+$("copy").onclick=async()=>{const m=ready();if(m){$("msg").textContent=m;return}
+  try{await navigator.clipboard.writeText(orderText());$("msg").textContent="Copied. Paste it to 79811 98164 on WhatsApp."}
+  catch(e){$("msg").textContent="Could not copy. Please call 79811 98164."}};
+$("bar").onclick=()=>{$("msg").textContent="";$("cart").showModal()};
+$("close").onclick=()=>$("cart").close();
+function start(d){if(d.cart){cart=d.cart;info=d.info||{};for(const id of ["nm","ad","nt"])$(id).value=info[id]||""}render();if(d.open)$("cart").showModal()}
+hot?.snapshot?.(()=>({cart,info,open:$("cart").open}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
